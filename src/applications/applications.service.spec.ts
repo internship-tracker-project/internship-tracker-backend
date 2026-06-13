@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { NotFoundException } from '@nestjs/common';
 import { ApplicationsService } from './applications.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { ApplicationStatus } from '../../generated/prisma';
 
 const userId = 'user-uuid-1';
 const otherUserId = 'user-uuid-2';
@@ -126,7 +127,7 @@ describe('ApplicationsService', () => {
       prisma.application.update.mockResolvedValue(updated);
 
       const result = await service.update(mockApplication.id, userId, {
-        status: 'INTERVIEW' as any,
+        status: ApplicationStatus.INTERVIEW,
       });
 
       expect(prisma.application.update).toHaveBeenCalledWith({
@@ -141,7 +142,7 @@ describe('ApplicationsService', () => {
 
       await expect(
         service.update('nonexistent-id', userId, {
-          status: 'INTERVIEW' as any,
+          status: ApplicationStatus.INTERVIEW,
         }),
       ).rejects.toThrow(NotFoundException);
     });

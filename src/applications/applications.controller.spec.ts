@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { NotFoundException } from '@nestjs/common';
 import { ApplicationsController } from './applications.controller';
 import { ApplicationsService } from './applications.service';
+import { ApplicationStatus } from '../../generated/prisma';
 
 const user = { sub: 'user-uuid-1', email: 'test@example.com' };
 
@@ -101,7 +102,7 @@ describe('ApplicationsController', () => {
       service.update.mockResolvedValue(updated);
 
       const result = await controller.update(user, mockApplication.id, {
-        status: 'INTERVIEW' as any,
+        status: ApplicationStatus.INTERVIEW,
       });
 
       expect(service.update).toHaveBeenCalledWith(
