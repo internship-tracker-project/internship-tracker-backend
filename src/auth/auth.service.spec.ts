@@ -54,7 +54,9 @@ describe('AuthService', () => {
         password: 'plaintext123',
       });
 
-      const createCall = prisma.user.create.mock.calls[0][0];
+      const [createCall] = prisma.user.create.mock.calls[0] as [
+        { data: { password: string } },
+      ];
       expect(createCall.data.password).not.toBe('plaintext123');
       expect(createCall.data.password).toMatch(/^\$2/);
       expect(jwt.sign).toHaveBeenCalledWith({
@@ -139,7 +141,7 @@ describe('AuthService', () => {
       prisma.user.findUnique.mockResolvedValue(null);
       const err1 = await service
         .login({ email: 'nobody@example.com', password: 'any' })
-        .catch((e) => e);
+        .catch((e: unknown) => e as Error);
 
       const hashedPassword = await bcrypt.hash('correct', 10);
       prisma.user.findUnique.mockResolvedValue({
@@ -148,7 +150,7 @@ describe('AuthService', () => {
       });
       const err2 = await service
         .login({ email: 'test@example.com', password: 'wrong' })
-        .catch((e) => e);
+        .catch((e: unknown) => e as Error);
 
       expect(err1.constructor.name).toBe(err2.constructor.name);
       expect(err1.message).toBe(err2.message);
